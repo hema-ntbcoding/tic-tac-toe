@@ -18,6 +18,12 @@ export const AI_MOVE_DELAY_MS = 550;
 
 export const BOARD_SIZE = 9;
 
+export const DEFAULT_SCORES = Object.freeze({
+  X: 0,
+  O: 0,
+  draws: 0,
+});
+
 export const WIN_LINES = Object.freeze([
   Object.freeze([0, 1, 2]),
   Object.freeze([3, 4, 5]),

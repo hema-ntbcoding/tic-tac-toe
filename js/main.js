@@ -1,7 +1,10 @@
-import { AI_MOVE_DELAY_MS, DIFFICULTIES, GAME_MODES, PLAYERS } from './config.js';
+import { AI_MOVE_DELAY_MS, DEFAULT_SCORES, DIFFICULTIES, GAME_MODES, PLAYERS } from './config.js';
 import { getComputerMove } from './core/ai.js';
 import { applyMove, createRound, isLegalMove } from './core/game.js';
+import { loadScores, saveScores } from './services/storage.js';
 import { createBoard } from './ui/board.js';
+import { createScoreboard } from './ui/scoreboard.js';
+import { createToast } from './ui/toast.js';
 
 const HUMAN_PLAYER = PLAYERS.X;
 const COMPUTER_PLAYER = PLAYERS.O;
@@ -12,6 +15,9 @@ const elements = {
   status: document.getElementById('status'),
   statusText: document.querySelector('#status .status__text'),
   newRoundButton: document.getElementById('new-round-btn'),
+  scoreboardCard: document.getElementById('scoreboard-card'),
+  resetScoresButton: document.getElementById('reset-scores-btn'),
+  toast: document.getElementById('toast'),
 };
 
 const state = {
@@ -19,6 +25,7 @@ const state = {
     mode: GAME_MODES.PVP,
     difficulty: DIFFICULTIES.MEDIUM,
   },
+  scores: loadScores(),
   round: createRound(),
   isComputerThinking: false,
 };
@@ -29,6 +36,8 @@ const board = createBoard({
   root: elements.board,
   onSelect: handleCellSelect,
 });
+const scoreboard = createScoreboard(elements.scoreboardCard);
+const toast = createToast(elements.toast);
 
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
 const difficultyButtons = [...document.querySelectorAll('[data-difficulty]')];
@@ -47,6 +56,10 @@ function handleCellSelect(index) {
 
 function applyPlayerMove(index) {
   state.round = applyMove(state.round, index);
+
+  if (state.round.status !== 'playing') {
+    handleRoundEnd();
+  }
 
   if (state.round.status === 'playing' && isComputerTurn()) {
     scheduleComputerMove();
@@ -93,6 +106,13 @@ function isComputerTurn() {
     state.round.currentPlayer === COMPUTER_PLAYER &&
     state.round.status === 'playing'
   );
+}
+
+function handleRoundEnd() {
+  const scoreKey = state.round.status === 'draw' ? 'draws' : state.round.winner;
+
+  state.scores = { ...state.scores, [scoreKey]: state.scores[scoreKey] + 1 };
+  saveScores(state.scores);
 }
 
 /* --------------------------------------------------------------------------
@@ -169,6 +189,7 @@ function render() {
   const statusView = getStatusView();
 
   board.render(state.round, { locked: state.isComputerThinking });
+  scoreboard.render(state.scores, { mode: state.settings.mode });
   elements.status.dataset.tone = statusView.tone;
   elements.status.dataset.state = statusView.state;
   elements.statusText.textContent = statusView.text;
@@ -181,6 +202,13 @@ function render() {
    -------------------------------------------------------------------------- */
 
 elements.newRoundButton.addEventListener('click', startNewRound);
+
+elements.resetScoresButton.addEventListener('click', () => {
+  state.scores = { ...DEFAULT_SCORES };
+  saveScores(state.scores);
+  render();
+  toast.show('Scoreboard reset');
+});
 
 modeButtons.forEach((button) => {
   button.addEventListener('click', () => setMode(button.dataset.mode));

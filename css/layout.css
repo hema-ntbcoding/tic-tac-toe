@@ -55,11 +55,21 @@
   color: var(--accent);
 }
 
+/* Main: game on the left, sidebar on the right (desktop)
+   ========================================================================== */
 .app__main {
   flex: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
   gap: clamp(16px, 2.5vw, 28px);
   align-items: start;
+}
+
+.sidebar {
+  display: grid;
+  gap: clamp(16px, 2.5vw, 24px);
+  align-content: start;
+  width: 100%;
 }
 
 .app__footer {
@@ -67,6 +77,19 @@
   font-size: clamp(0.72rem, 1.5vw, 0.8rem);
   color: var(--text-faint);
   text-align: center;
+}
+
+/* Tablet & below: stack the sidebar under the game
+   ========================================================================== */
+@media (max-width: 980px) {
+  .app__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    max-width: 620px;
+    margin-inline: auto;
+  }
 }
 
 /* Small phones

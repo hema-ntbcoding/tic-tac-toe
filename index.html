@@ -55,12 +55,44 @@
           <button type="button" class="btn btn--primary" id="new-round-btn">New Round</button>
         </div>
       </section>
+
+      <aside class="sidebar" aria-label="Statistics">
+        <section class="card" id="scoreboard-card" aria-labelledby="scoreboard-title">
+          <div class="card__header">
+            <h2 class="card__title" id="scoreboard-title">Scoreboard</h2>
+            <button type="button" class="link-btn" id="reset-scores-btn">Reset</button>
+          </div>
+          <div class="scoreboard">
+            <div class="score score--x">
+              <span class="score__badge" aria-hidden="true">X</span>
+              <span class="score__label" data-score-label="X">Player X</span>
+              <span class="score__value" data-score-value="X">0</span>
+            </div>
+            <div class="score score--draw">
+              <span class="score__badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M5 9h14M5 15h14" />
+                </svg>
+              </span>
+              <span class="score__label">Draws</span>
+              <span class="score__value" data-score-value="draws">0</span>
+            </div>
+            <div class="score score--o">
+              <span class="score__badge" aria-hidden="true">O</span>
+              <span class="score__label" data-score-label="O">Player O</span>
+              <span class="score__value" data-score-value="O">0</span>
+            </div>
+          </div>
+        </section>
+      </aside>
     </main>
 
     <footer class="app__footer">
-      <p>Built with HTML, CSS &amp; JavaScript.</p>
+      <p>Built with HTML, CSS &amp; JavaScript — progress saved in your browser.</p>
     </footer>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

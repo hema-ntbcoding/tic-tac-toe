@@ -1,9 +1,10 @@
-import { DEFAULT_SCORES } from '../config.js';
+import { DEFAULT_SCORES, DIFFICULTIES, GAME_MODES, MAX_HISTORY_ENTRIES, PLAYERS } from '../config.js';
 
 const NAMESPACE = 'ttt.v1.';
 
 const STORAGE_KEYS = Object.freeze({
   SCORES: 'scores',
+  HISTORY: 'history',
 });
 
 let storageBackend;
@@ -74,4 +75,41 @@ export function saveScores(scores) {
     O: toCount(scores.O),
     draws: toCount(scores.draws),
   });
+}
+
+/* --------------------------------------------------------------------------
+   Match history
+   -------------------------------------------------------------------------- */
+
+export function loadHistory() {
+  const stored = readJSON(STORAGE_KEYS.HISTORY, null);
+  if (!Array.isArray(stored)) return [];
+
+  return stored.map(normalizeMatch).filter(Boolean).slice(0, MAX_HISTORY_ENTRIES);
+}
+
+export function saveHistory(history) {
+  return writeJSON(STORAGE_KEYS.HISTORY, history.slice(0, MAX_HISTORY_ENTRIES));
+}
+
+/** Keeps only well-formed matches so corrupted storage can never break the UI. */
+function normalizeMatch(entry) {
+  if (!entry || typeof entry !== 'object') return null;
+
+  const { id, winner, mode, difficulty, moves, playedAt } = entry;
+  const hasValidWinner = winner === 'draw' || winner === PLAYERS.X || winner === PLAYERS.O;
+  const hasValidMode = mode === GAME_MODES.PVP || mode === GAME_MODES.PVC;
+  const hasValidDate = typeof playedAt === 'string' && !Number.isNaN(Date.parse(playedAt));
+
+  if (!hasValidWinner || !hasValidMode || !hasValidDate) return null;
+
+  return {
+    id: typeof id === 'string' && id ? id : `match-${Date.parse(playedAt)}`,
+    winner,
+    mode,
+    difficulty:
+      mode === GAME_MODES.PVC && Object.values(DIFFICULTIES).includes(difficulty) ? difficulty : null,
+    moves: toCount(moves),
+    playedAt,
+  };
 }

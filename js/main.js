@@ -1,8 +1,9 @@
-import { AI_MOVE_DELAY_MS, DEFAULT_SCORES, DIFFICULTIES, GAME_MODES, PLAYERS } from './config.js';
+import { AI_MOVE_DELAY_MS, DEFAULT_SCORES, DIFFICULTIES, GAME_MODES, MAX_HISTORY_ENTRIES, PLAYERS } from './config.js';
 import { getComputerMove } from './core/ai.js';
 import { applyMove, createRound, isLegalMove } from './core/game.js';
-import { loadScores, saveScores } from './services/storage.js';
+import { loadHistory, loadScores, saveHistory, saveScores } from './services/storage.js';
 import { createBoard } from './ui/board.js';
+import { createHistory } from './ui/history.js';
 import { createScoreboard } from './ui/scoreboard.js';
 import { createToast } from './ui/toast.js';
 
@@ -17,6 +18,9 @@ const elements = {
   newRoundButton: document.getElementById('new-round-btn'),
   scoreboardCard: document.getElementById('scoreboard-card'),
   resetScoresButton: document.getElementById('reset-scores-btn'),
+  historyList: document.getElementById('history-list'),
+  historyEmpty: document.getElementById('history-empty'),
+  clearHistoryButton: document.getElementById('clear-history-btn'),
   toast: document.getElementById('toast'),
 };
 
@@ -26,6 +30,7 @@ const state = {
     difficulty: DIFFICULTIES.MEDIUM,
   },
   scores: loadScores(),
+  history: loadHistory(),
   round: createRound(),
   isComputerThinking: false,
 };
@@ -37,6 +42,11 @@ const board = createBoard({
   onSelect: handleCellSelect,
 });
 const scoreboard = createScoreboard(elements.scoreboardCard);
+const history = createHistory({
+  list: elements.historyList,
+  empty: elements.historyEmpty,
+  clearButton: elements.clearHistoryButton,
+});
 const toast = createToast(elements.toast);
 
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
@@ -109,10 +119,32 @@ function isComputerTurn() {
 }
 
 function handleRoundEnd() {
-  const scoreKey = state.round.status === 'draw' ? 'draws' : state.round.winner;
+  const { status, winner, moveCount } = state.round;
+  const outcome = status === 'draw' ? 'draw' : winner;
+  const scoreKey = status === 'draw' ? 'draws' : winner;
 
   state.scores = { ...state.scores, [scoreKey]: state.scores[scoreKey] + 1 };
   saveScores(state.scores);
+
+  const match = {
+    id: createMatchId(),
+    winner: outcome,
+    mode: state.settings.mode,
+    difficulty: state.settings.mode === GAME_MODES.PVC ? state.settings.difficulty : null,
+    moves: moveCount,
+    playedAt: new Date().toISOString(),
+  };
+
+  state.history = [match, ...state.history].slice(0, MAX_HISTORY_ENTRIES);
+  saveHistory(state.history);
+}
+
+function createMatchId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+
+  return `match-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 /* --------------------------------------------------------------------------
@@ -190,6 +222,7 @@ function render() {
 
   board.render(state.round, { locked: state.isComputerThinking });
   scoreboard.render(state.scores, { mode: state.settings.mode });
+  history.render(state.history);
   elements.status.dataset.tone = statusView.tone;
   elements.status.dataset.state = statusView.state;
   elements.statusText.textContent = statusView.text;
@@ -208,6 +241,15 @@ elements.resetScoresButton.addEventListener('click', () => {
   saveScores(state.scores);
   render();
   toast.show('Scoreboard reset');
+});
+
+elements.clearHistoryButton.addEventListener('click', () => {
+  if (state.history.length === 0) return;
+
+  state.history = [];
+  saveHistory(state.history);
+  render();
+  toast.show('Match history cleared');
 });
 
 modeButtons.forEach((button) => {

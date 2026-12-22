@@ -24,6 +24,8 @@ export const DEFAULT_SCORES = Object.freeze({
   draws: 0,
 });
 
+export const MAX_HISTORY_ENTRIES = 20;
+
 export const WIN_LINES = Object.freeze([
   Object.freeze([0, 1, 2]),
   Object.freeze([3, 4, 5]),

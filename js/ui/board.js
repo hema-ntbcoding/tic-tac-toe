@@ -34,11 +34,11 @@ export function createBoard({ root, onSelect }) {
     onSelect(Number(cell.dataset.index));
   });
 
-  function render(state) {
+  function render(state, { locked = false } = {}) {
     renderedState = state;
     const { board, status, currentPlayer, winner, winningLine } = state;
     const winningCells = new Set(winningLine ?? []);
-    const isInteractive = status === 'playing';
+    const isInteractive = status === 'playing' && !locked;
 
     root.dataset.status = status;
     root.dataset.turn = isInteractive ? currentPlayer : '';

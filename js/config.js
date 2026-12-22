@@ -3,6 +3,19 @@ export const PLAYERS = Object.freeze({
   O: 'O',
 });
 
+export const GAME_MODES = Object.freeze({
+  PVP: 'pvp',
+  PVC: 'pvc',
+});
+
+export const DIFFICULTIES = Object.freeze({
+  EASY: 'easy',
+  MEDIUM: 'medium',
+  HARD: 'hard',
+});
+
+export const AI_MOVE_DELAY_MS = 550;
+
 export const BOARD_SIZE = 9;
 
 export const WIN_LINES = Object.freeze([

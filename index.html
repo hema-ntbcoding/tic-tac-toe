@@ -30,6 +30,18 @@
 
     <main class="app__main">
       <section class="game-panel" aria-label="Game">
+        <div class="controls">
+          <div class="segmented" role="group" aria-label="Game mode">
+            <button type="button" class="segmented__btn is-active" data-mode="pvp" aria-pressed="true">2 Players</button>
+            <button type="button" class="segmented__btn" data-mode="pvc" aria-pressed="false">vs Computer</button>
+          </div>
+          <div class="segmented" id="difficulty-controls" role="group" aria-label="Difficulty" hidden>
+            <button type="button" class="segmented__btn" data-difficulty="easy" aria-pressed="false">Easy</button>
+            <button type="button" class="segmented__btn is-active" data-difficulty="medium" aria-pressed="true">Medium</button>
+            <button type="button" class="segmented__btn" data-difficulty="hard" aria-pressed="false">Hard</button>
+          </div>
+        </div>
+
         <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true">
           <span class="status__dot" aria-hidden="true"></span>
           <span class="status__text">Get ready to play</span>

@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Layout — app shell, header, main and footer
+   ========================================================================== */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: min(100%, 1120px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 24px;
+}
+
+.app__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand__logo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #ffffff;
+  background: var(--accent-gradient);
+  border-radius: 13px;
+  box-shadow: 0 10px 24px -10px var(--accent-shadow);
+}
+
+.brand__title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.brand__accent {
+  color: var(--accent);
+}
+
+.app__main {
+  flex: 1;
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+.app__footer {
+  padding-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  text-align: center;
+}

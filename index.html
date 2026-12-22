@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A modern, responsive Tic Tac Toe game with a computer opponent, persistent scoreboard and match history. Built with vanilla HTML, CSS and JavaScript." />
+  <meta name="theme-color" content="#0a0e1a" />
+  <title>Tic Tac Toe</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230a0e1a'/%3E%3Cpath d='M15 15l15 15M30 15L15 30' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='42' r='9' fill='none' stroke='%23fb7185' stroke-width='6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app__header">
+      <div class="brand">
+        <span class="brand__logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M4.5 4.5l7 7m0-7l-7 7" />
+            <circle cx="16.5" cy="16.5" r="4" />
+          </svg>
+        </span>
+        <h1 class="brand__title">Tic <span class="brand__accent">Tac</span> Toe</h1>
+      </div>
+    </header>
+
+    <main class="app__main">
+      <section class="game-panel" aria-label="Game">
+        <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span class="status__text">Get ready to play</span>
+        </p>
+
+        <div class="board-wrap">
+          <div class="board" id="board" role="group" aria-label="Game board"></div>
+        </div>
+
+        <div class="game-actions">
+          <button type="button" class="btn btn--primary" id="new-round-btn">New Round</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app__footer">
+      <p>Built with HTML, CSS &amp; JavaScript.</p>
+    </footer>
+  </div>
+</body>
+</html>

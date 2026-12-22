@@ -1,11 +1,21 @@
-import { AI_MOVE_DELAY_MS, DEFAULT_SCORES, DIFFICULTIES, GAME_MODES, MAX_HISTORY_ENTRIES, PLAYERS } from './config.js';
+import { AI_MOVE_DELAY_MS, DEFAULT_SCORES, DIFFICULTIES, GAME_MODES, MAX_HISTORY_ENTRIES, PLAYERS, THEMES } from './config.js';
 import { getComputerMove } from './core/ai.js';
 import { applyMove, createRound, isLegalMove } from './core/game.js';
-import { loadHistory, loadScores, saveHistory, saveScores } from './services/storage.js';
+import { setSoundEnabled, sound } from './services/sound.js';
+import {
+  loadHistory,
+  loadScores,
+  loadSettings,
+  saveHistory,
+  saveScores,
+  saveSettings,
+} from './services/storage.js';
 import { createBoard } from './ui/board.js';
 import { createHistory } from './ui/history.js';
 import { createScoreboard } from './ui/scoreboard.js';
+import { applyTheme, getInitialTheme } from './ui/theme.js';
 import { createToast } from './ui/toast.js';
+import { capitalize } from './utils/format.js';
 
 const HUMAN_PLAYER = PLAYERS.X;
 const COMPUTER_PLAYER = PLAYERS.O;
@@ -21,14 +31,14 @@ const elements = {
   historyList: document.getElementById('history-list'),
   historyEmpty: document.getElementById('history-empty'),
   clearHistoryButton: document.getElementById('clear-history-btn'),
+  themeToggleButton: document.getElementById('theme-toggle-btn'),
+  soundToggleButton: document.getElementById('sound-toggle-btn'),
+  themeColorMeta: document.querySelector('meta[name="theme-color"]'),
   toast: document.getElementById('toast'),
 };
 
 const state = {
-  settings: {
-    mode: GAME_MODES.PVP,
-    difficulty: DIFFICULTIES.MEDIUM,
-  },
+  settings: loadSettings(),
   scores: loadScores(),
   history: loadHistory(),
   round: createRound(),
@@ -48,6 +58,10 @@ const history = createHistory({
   clearButton: elements.clearHistoryButton,
 });
 const toast = createToast(elements.toast);
+const themeUi = {
+  toggleButton: elements.themeToggleButton,
+  themeColorMeta: elements.themeColorMeta,
+};
 
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
 const difficultyButtons = [...document.querySelectorAll('[data-difficulty]')];
@@ -65,7 +79,10 @@ function handleCellSelect(index) {
 }
 
 function applyPlayerMove(index) {
+  const mover = state.round.currentPlayer;
+
   state.round = applyMove(state.round, index);
+  sound.move(mover);
 
   if (state.round.status !== 'playing') {
     handleRoundEnd();
@@ -137,6 +154,9 @@ function handleRoundEnd() {
 
   state.history = [match, ...state.history].slice(0, MAX_HISTORY_ENTRIES);
   saveHistory(state.history);
+
+  if (status === 'won') sound.win();
+  else sound.draw();
 }
 
 function createMatchId() {
@@ -151,16 +171,55 @@ function createMatchId() {
    Settings
    -------------------------------------------------------------------------- */
 
+function updateSettings(partialSettings) {
+  state.settings = { ...state.settings, ...partialSettings };
+  saveSettings(state.settings);
+}
+
 function setMode(mode) {
   if (mode === state.settings.mode) return;
-  state.settings.mode = mode;
+
+  updateSettings({ mode });
+  sound.click();
+  toast.show(mode === GAME_MODES.PVC ? 'Playing against the computer' : 'Two-player mode');
   startNewRound();
 }
 
 function setDifficulty(difficulty) {
   if (difficulty === state.settings.difficulty) return;
-  state.settings.difficulty = difficulty;
+
+  updateSettings({ difficulty });
+  sound.click();
+  toast.show(`Difficulty set to ${capitalize(difficulty)}`);
   startNewRound();
+}
+
+function toggleTheme() {
+  const currentTheme = document.documentElement.dataset.theme === THEMES.LIGHT ? THEMES.LIGHT : THEMES.DARK;
+  const nextTheme = currentTheme === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK;
+
+  applyTheme(nextTheme, themeUi);
+  updateSettings({ theme: nextTheme });
+  sound.click();
+}
+
+function toggleSound() {
+  const nextEnabled = !state.settings.sound;
+
+  updateSettings({ sound: nextEnabled });
+  setSoundEnabled(nextEnabled);
+  syncSoundButton();
+  if (nextEnabled) sound.click();
+  toast.show(nextEnabled ? 'Sound on' : 'Sound off');
+}
+
+function syncSoundButton() {
+  const isEnabled = state.settings.sound;
+  const label = isEnabled ? 'Mute sound' : 'Unmute sound';
+
+  elements.soundToggleButton.setAttribute('aria-pressed', String(isEnabled));
+  elements.soundToggleButton.setAttribute('aria-label', label);
+  elements.soundToggleButton.setAttribute('title', label);
 }
 
 /* --------------------------------------------------------------------------
@@ -234,11 +293,15 @@ function render() {
    Events & boot
    -------------------------------------------------------------------------- */
 
-elements.newRoundButton.addEventListener('click', startNewRound);
+elements.newRoundButton.addEventListener('click', () => {
+  sound.click();
+  startNewRound();
+});
 
 elements.resetScoresButton.addEventListener('click', () => {
   state.scores = { ...DEFAULT_SCORES };
   saveScores(state.scores);
+  sound.click();
   render();
   toast.show('Scoreboard reset');
 });
@@ -248,9 +311,13 @@ elements.clearHistoryButton.addEventListener('click', () => {
 
   state.history = [];
   saveHistory(state.history);
+  sound.click();
   render();
   toast.show('Match history cleared');
 });
+
+elements.themeToggleButton.addEventListener('click', toggleTheme);
+elements.soundToggleButton.addEventListener('click', toggleSound);
 
 modeButtons.forEach((button) => {
   button.addEventListener('click', () => setMode(button.dataset.mode));
@@ -260,4 +327,7 @@ difficultyButtons.forEach((button) => {
   button.addEventListener('click', () => setDifficulty(button.dataset.difficulty));
 });
 
+applyTheme(getInitialTheme(state.settings.theme), themeUi);
+setSoundEnabled(state.settings.sound);
+syncSoundButton();
 render();

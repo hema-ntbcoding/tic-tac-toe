@@ -156,3 +156,56 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+/* Light theme tokens — applied through <html data-theme="light">
+   ========================================================================== */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #eef2f9;
+  --bg-glow-1: rgba(56, 189, 248, 0.2);
+  --bg-glow-2: rgba(129, 140, 248, 0.18);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --surface-hover: rgba(255, 255, 255, 1);
+  --well: rgba(15, 23, 42, 0.045);
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+
+  --text: #0f172a;
+  --text-muted: #52607a;
+  --text-faint: #64748b;
+
+  --color-x: #0284c7;
+  --color-x-soft: rgba(2, 132, 199, 0.12);
+  --color-x-border: rgba(2, 132, 199, 0.45);
+  --color-x-glow: rgba(2, 132, 199, 0.28);
+
+  --color-o: #e11d48;
+  --color-o-soft: rgba(225, 29, 72, 0.1);
+  --color-o-border: rgba(225, 29, 72, 0.45);
+  --color-o-glow: rgba(225, 29, 72, 0.25);
+
+  --color-draw: #7c3aed;
+  --color-draw-soft: rgba(124, 58, 237, 0.1);
+  --color-draw-border: rgba(124, 58, 237, 0.45);
+  --color-draw-glow: rgba(124, 58, 237, 0.25);
+
+  --accent: #0284c7;
+  --accent-strong: #4f46e5;
+  --accent-contrast: #ffffff;
+  --accent-shadow: rgba(2, 132, 199, 0.35);
+
+  --cell-bg: rgba(255, 255, 255, 0.85);
+  --cell-bg-hover: #ffffff;
+  --cell-border: rgba(15, 23, 42, 0.06);
+  --cell-shadow: 0 12px 24px -18px rgba(15, 23, 42, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --segment-active-bg: #ffffff;
+  --segment-active-text: #0f172a;
+
+  --toast-bg: #0f172a;
+  --toast-text: #f8fafc;
+
+  --shadow-card: 0 30px 70px -44px rgba(15, 23, 42, 0.4);
+}

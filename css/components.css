@@ -288,6 +288,59 @@
   }
 }
 
+/* Header icon buttons (sound & theme toggles)
+   ========================================================================== */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.icon-btn .icon {
+  display: none;
+}
+
+[data-theme='dark'] .icon-btn .icon--sun {
+  display: block;
+}
+
+[data-theme='light'] .icon-btn .icon--moon {
+  display: block;
+}
+
+#sound-toggle-btn[aria-pressed='true'] .icon--volume-on {
+  display: block;
+}
+
+#sound-toggle-btn[aria-pressed='false'] .icon--volume-off {
+  display: block;
+}
+
 /* Sidebar cards
    ========================================================================== */
 .card {
@@ -590,6 +643,10 @@
 
   .btn--primary:hover {
     filter: none;
+    transform: none;
+  }
+
+  .icon-btn:hover {
     transform: none;
   }
 }

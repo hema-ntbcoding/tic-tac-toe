@@ -1,10 +1,19 @@
-import { DEFAULT_SCORES, DIFFICULTIES, GAME_MODES, MAX_HISTORY_ENTRIES, PLAYERS } from '../config.js';
+import {
+  DEFAULT_SCORES,
+  DEFAULT_SETTINGS,
+  DIFFICULTIES,
+  GAME_MODES,
+  MAX_HISTORY_ENTRIES,
+  PLAYERS,
+  THEMES,
+} from '../config.js';
 
 const NAMESPACE = 'ttt.v1.';
 
 const STORAGE_KEYS = Object.freeze({
   SCORES: 'scores',
   HISTORY: 'history',
+  SETTINGS: 'settings',
 });
 
 let storageBackend;
@@ -111,5 +120,36 @@ function normalizeMatch(entry) {
       mode === GAME_MODES.PVC && Object.values(DIFFICULTIES).includes(difficulty) ? difficulty : null,
     moves: toCount(moves),
     playedAt,
+  };
+}
+
+/* --------------------------------------------------------------------------
+   Settings (theme, sound, game mode, difficulty)
+   -------------------------------------------------------------------------- */
+
+export function loadSettings() {
+  return normalizeSettings(readJSON(STORAGE_KEYS.SETTINGS, null));
+}
+
+export function saveSettings(settings) {
+  return writeJSON(STORAGE_KEYS.SETTINGS, normalizeSettings(settings));
+}
+
+function normalizeSettings(stored) {
+  const source = stored && typeof stored === 'object' ? stored : {};
+
+  return {
+    theme:
+      source.theme === THEMES.DARK || source.theme === THEMES.LIGHT
+        ? source.theme
+        : DEFAULT_SETTINGS.theme,
+    sound: typeof source.sound === 'boolean' ? source.sound : DEFAULT_SETTINGS.sound,
+    mode:
+      source.mode === GAME_MODES.PVP || source.mode === GAME_MODES.PVC
+        ? source.mode
+        : DEFAULT_SETTINGS.mode,
+    difficulty: Object.values(DIFFICULTIES).includes(source.difficulty)
+      ? source.difficulty
+      : DEFAULT_SETTINGS.difficulty,
   };
 }

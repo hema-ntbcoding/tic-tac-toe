@@ -12,6 +12,13 @@ const MARKS = Object.freeze({
     </svg>`,
 });
 
+const ARROW_MOVES = Object.freeze({
+  ArrowLeft: { row: 0, column: -1 },
+  ArrowRight: { row: 0, column: 1 },
+  ArrowUp: { row: -1, column: 0 },
+  ArrowDown: { row: 1, column: 0 },
+});
+
 /**
  * Renders the 3×3 board and reports cell selections.
  * Cells are native buttons, so click, Enter and Space work out of the box.
@@ -33,6 +40,29 @@ export function createBoard({ root, onSelect }) {
     if (!cell) return;
     onSelect(Number(cell.dataset.index));
   });
+
+  root.addEventListener('keydown', handleKeydown);
+
+  function handleKeydown(event) {
+    const cell = event.target.closest('.cell');
+    if (!cell) return;
+
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      focusCell(event.key === 'Home' ? 0 : cells.length - 1);
+      return;
+    }
+
+    const delta = ARROW_MOVES[event.key];
+    if (!delta) return;
+
+    event.preventDefault();
+
+    const index = Number(cell.dataset.index);
+    const row = (Math.floor(index / 3) + delta.row + 3) % 3;
+    const column = ((index % 3) + delta.column + 3) % 3;
+    focusCell(row * 3 + column);
+  }
 
   function render(state, { locked = false } = {}) {
     renderedState = state;

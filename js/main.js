@@ -11,6 +11,7 @@ import {
   saveSettings,
 } from './services/storage.js';
 import { createBoard } from './ui/board.js';
+import { createConfetti } from './ui/confetti.js';
 import { createHistory } from './ui/history.js';
 import { createScoreboard } from './ui/scoreboard.js';
 import { applyTheme, getInitialTheme } from './ui/theme.js';
@@ -34,6 +35,7 @@ const elements = {
   themeToggleButton: document.getElementById('theme-toggle-btn'),
   soundToggleButton: document.getElementById('sound-toggle-btn'),
   themeColorMeta: document.querySelector('meta[name="theme-color"]'),
+  confettiCanvas: document.getElementById('confetti-canvas'),
   toast: document.getElementById('toast'),
 };
 
@@ -58,6 +60,7 @@ const history = createHistory({
   clearButton: elements.clearHistoryButton,
 });
 const toast = createToast(elements.toast);
+const confetti = createConfetti(elements.confettiCanvas);
 const themeUi = {
   toggleButton: elements.themeToggleButton,
   themeColorMeta: elements.themeColorMeta,
@@ -121,10 +124,12 @@ function cancelPendingComputerMove() {
   state.isComputerThinking = false;
 }
 
-function startNewRound() {
+function startNewRound({ focusBoard = false } = {}) {
   cancelPendingComputerMove();
   state.round = createRound();
   render();
+
+  if (focusBoard) board.focusFirstEmptyCell();
 }
 
 function isComputerTurn() {
@@ -155,8 +160,15 @@ function handleRoundEnd() {
   state.history = [match, ...state.history].slice(0, MAX_HISTORY_ENTRIES);
   saveHistory(state.history);
 
-  if (status === 'won') sound.win();
-  else sound.draw();
+  if (status === 'won') {
+    sound.win();
+
+    // Celebrate human wins only — the computer does not get confetti.
+    const humanWon = state.settings.mode === GAME_MODES.PVP || winner === HUMAN_PLAYER;
+    if (humanWon) confetti.launch();
+  } else {
+    sound.draw();
+  }
 }
 
 function createMatchId() {
@@ -295,7 +307,7 @@ function render() {
 
 elements.newRoundButton.addEventListener('click', () => {
   sound.click();
-  startNewRound();
+  startNewRound({ focusBoard: true });
 });
 
 elements.resetScoresButton.addEventListener('click', () => {

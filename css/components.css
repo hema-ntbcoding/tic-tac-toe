@@ -122,3 +122,107 @@
 .btn--primary:active {
   transform: translateY(0) scale(0.98);
 }
+
+/* Board cells
+   ========================================================================== */
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--cell-bg);
+  border: 1px solid var(--cell-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--cell-shadow);
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition), opacity var(--transition), filter var(--transition);
+}
+
+.cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+.cell:not([aria-disabled='true']):hover {
+  background: var(--cell-bg-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.cell:not([aria-disabled='true']):active {
+  transform: scale(0.96);
+}
+
+.cell:focus-visible {
+  z-index: 1;
+  outline-offset: 2px;
+}
+
+/* Marks (X / O)
+   ========================================================================== */
+.mark {
+  width: 64%;
+  height: 64%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mark line,
+.mark circle {
+  fill: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: draw-mark 220ms ease-out forwards;
+}
+
+.mark--x line {
+  stroke: var(--color-x);
+  filter: drop-shadow(0 0 12px var(--color-x-glow));
+}
+
+.mark--x line:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.mark--o circle {
+  stroke: var(--color-o);
+  filter: drop-shadow(0 0 12px var(--color-o-glow));
+  animation-duration: 320ms;
+}
+
+@keyframes draw-mark {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Round result states
+   ========================================================================== */
+.status[data-state='won'],
+.status[data-state='draw'] {
+  font-weight: 700;
+  background: var(--tone-soft);
+  border-color: var(--tone-border);
+}
+
+.board[data-winner='X'] .cell.is-winning {
+  --tone-soft: var(--color-x-soft);
+  --tone-border: var(--color-x-border);
+}
+
+.board[data-winner='O'] .cell.is-winning {
+  --tone-soft: var(--color-o-soft);
+  --tone-border: var(--color-o-border);
+}
+
+.cell.is-winning {
+  background: var(--tone-soft);
+  border-color: var(--tone-border);
+}
+
+.cell.is-dimmed {
+  opacity: 0.45;
+  filter: saturate(0.5);
+}

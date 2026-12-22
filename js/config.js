@@ -1,0 +1,17 @@
+export const PLAYERS = Object.freeze({
+  X: 'X',
+  O: 'O',
+});
+
+export const BOARD_SIZE = 9;
+
+export const WIN_LINES = Object.freeze([
+  Object.freeze([0, 1, 2]),
+  Object.freeze([3, 4, 5]),
+  Object.freeze([6, 7, 8]),
+  Object.freeze([0, 3, 6]),
+  Object.freeze([1, 4, 7]),
+  Object.freeze([2, 5, 8]),
+  Object.freeze([0, 4, 8]),
+  Object.freeze([2, 4, 6]),
+]);
